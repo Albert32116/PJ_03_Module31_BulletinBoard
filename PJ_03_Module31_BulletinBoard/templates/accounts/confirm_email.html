@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Подтверждение e-mail{% endblock %}
+{% block content %}
+<div class="auth-card card card-body shadow-sm mx-auto">
+    <h1 class="h3">Подтверждение регистрации</h1>
+    <p class="text-muted">Введите код из письма. Код действует 15 минут.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button class="btn btn-success w-100" type="submit">Подтвердить</button>
+    </form>
+    <hr>
+    <form action="{% url 'accounts:resend_code' %}" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="email" value="{{ form.email.value|default:'' }}">
+        <button class="btn btn-link p-0" type="submit">Отправить новый код</button>
+    </form>
+</div>
+{% endblock %}

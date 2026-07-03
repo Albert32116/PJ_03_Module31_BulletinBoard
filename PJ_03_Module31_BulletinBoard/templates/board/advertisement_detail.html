@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}{{ advertisement.title }}{% endblock %}
+{% block content %}
+<article class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between gap-3">
+            <div>
+                <span class="badge text-bg-secondary">{{ advertisement.get_category_display }}</span>
+                <h1 class="mt-2">{{ advertisement.title }}</h1>
+                <p class="text-muted">Автор: {{ advertisement.author.email }} · {{ advertisement.created_at|date:'d.m.Y H:i' }}</p>
+            </div>
+            {% if user == advertisement.author %}
+                <div class="d-flex gap-2 align-self-start">
+                    <a class="btn btn-outline-primary" href="{% url 'board:advertisement_update' advertisement.pk %}">Редактировать</a>
+                    <a class="btn btn-outline-danger" href="{% url 'board:advertisement_delete' advertisement.pk %}">Удалить</a>
+                </div>
+            {% endif %}
+        </div>
+        <hr>
+        <div class="rich-content">{{ advertisement.content|safe }}</div>
+    </div>
+</article>
+
+{% if user.is_authenticated and user != advertisement.author %}
+<section class="card card-body">
+    <h2 class="h4">Оставить отклик</h2>
+    <form action="{% url 'board:reply_create' advertisement.pk %}" method="post">
+        {% csrf_token %}
+        {{ reply_form.text }}
+        <button class="btn btn-success mt-3" type="submit">Отправить отклик</button>
+    </form>
+</section>
+{% elif not user.is_authenticated %}
+<div class="alert alert-info">Чтобы отправить отклик, <a href="{% url 'accounts:login' %}?next={{ request.path }}">войдите</a> в систему.</div>
+{% endif %}
+{% endblock %}

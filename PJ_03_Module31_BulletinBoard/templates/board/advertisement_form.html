@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% block title %}{% if object %}Редактирование{% else %}Новое объявление{% endif %}{% endblock %}
+{% block content %}
+<h1>{% if object %}Редактировать объявление{% else %}Создать объявление{% endif %}</h1>
+<form method="post" id="advertisement-form" class="card card-body shadow-sm">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.category.id_for_label }}">Категория</label>
+        {{ form.category }}
+        {{ form.category.errors }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label" for="{{ form.title.id_for_label }}">Заголовок</label>
+        {{ form.title }}
+        {{ form.title.errors }}
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Содержание</label>
+        <div class="btn-toolbar gap-2 mb-2" role="toolbar">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-command="bold"><b>Ж</b></button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-command="italic"><i>К</i></button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-command="underline"><u>Ч</u></button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="insert-link">Ссылка</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="insert-image">Изображение</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="insert-video">Видео</button>
+        </div>
+        <div id="rich-editor" class="form-control rich-editor" contenteditable="true">{{ form.content.value|default_if_none:''|safe }}</div>
+        {{ form.content }}
+        {% if form.content.errors %}<div class="text-danger small">{{ form.content.errors }}</div>{% endif %}
+        <div class="form-text">Изображения и видео добавляются по URL. HTML очищается на сервере.</div>
+    </div>
+    <div class="d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Сохранить</button>
+        <a class="btn btn-outline-secondary" href="{% url 'board:advertisement_list' %}">Отмена</a>
+    </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+    const form = document.getElementById('advertisement-form');
+    const editor = document.getElementById('rich-editor');
+    const source = document.getElementById('id_content');
+
+    document.querySelectorAll('[data-command]').forEach((button) => {
+        button.addEventListener('click', () => {
+            document.execCommand(button.dataset.command, false, null);
+            editor.focus();
+        });
+    });
+
+    document.getElementById('insert-link').addEventListener('click', () => {
+        const url = prompt('Введите URL ссылки:');
+        if (url) document.execCommand('createLink', false, url);
+    });
+
+    document.getElementById('insert-image').addEventListener('click', () => {
+        const url = prompt('Введите прямой URL изображения:');
+        if (url) document.execCommand('insertHTML', false, `<p><img src="${url}" alt="Изображение"></p>`);
+    });
+
+    document.getElementById('insert-video').addEventListener('click', () => {
+        const url = prompt('Введите URL для встраивания видео (например, https://www.youtube.com/embed/...):');
+        if (url) document.execCommand('insertHTML', false, `<p><iframe src="${url}" width="560" height="315" frameborder="0" allowfullscreen title="Видео"></iframe></p>`);
+    });
+
+    form.addEventListener('submit', () => {
+        source.value = editor.innerHTML;
+    });
+})();
+</script>
+{% endblock %}

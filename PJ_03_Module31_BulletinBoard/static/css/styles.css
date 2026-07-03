@@ -1,0 +1,42 @@
+body {
+    background: #f5f6f8;
+}
+
+.card {
+    border: 0;
+}
+
+.auth-card {
+    max-width: 520px;
+}
+
+.auth-card input,
+.auth-card select,
+.auth-card textarea {
+    width: 100%;
+    padding: .5rem .75rem;
+    border: 1px solid #ced4da;
+    border-radius: .375rem;
+}
+
+.rich-editor {
+    min-height: 320px;
+    overflow-y: auto;
+    background: white;
+}
+
+.rich-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+.rich-content iframe {
+    max-width: 100%;
+}
+
+.errorlist {
+    color: #b02a37;
+    list-style: none;
+    padding-left: 0;
+    margin-top: .25rem;
+}

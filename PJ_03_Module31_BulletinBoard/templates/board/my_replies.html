@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Отклики{% endblock %}
+{% block content %}
+<h1>Отклики на мои объявления</h1>
+<form method="get" class="card card-body mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-9">
+            <label class="form-label" for="post">Объявление</label>
+            <select class="form-select" name="post" id="post">
+                <option value="">Все объявления</option>
+                {% for post in my_posts %}
+                    <option value="{{ post.pk }}" {% if selected_post == post.pk|stringformat:'s' %}selected{% endif %}>{{ post.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-dark flex-grow-1" type="submit">Фильтровать</button>
+            <a class="btn btn-outline-secondary" href="{% url 'board:my_replies' %}">Сбросить</a>
+        </div>
+    </div>
+</form>
+
+<div class="vstack gap-3">
+    {% for reply in replies %}
+        <article class="card shadow-sm">
+            <div class="card-body">
+                <div class="d-flex flex-wrap justify-content-between gap-2">
+                    <div>
+                        <h2 class="h5 mb-1"><a href="{{ reply.post.get_absolute_url }}">{{ reply.post.title }}</a></h2>
+                        <p class="text-muted small">От: {{ reply.author.email }} · {{ reply.created_at|date:'d.m.Y H:i' }}</p>
+                    </div>
+                    {% if reply.accepted %}<span class="badge text-bg-success align-self-start">Принят</span>{% endif %}
+                </div>
+                <p>{{ reply.text|linebreaksbr }}</p>
+                <div class="d-flex gap-2">
+                    {% if not reply.accepted %}
+                        <form action="{% url 'board:reply_accept' reply.pk %}" method="post">
+                            {% csrf_token %}
+                            <button class="btn btn-success btn-sm" type="submit">Принять</button>
+                        </form>
+                    {% endif %}
+                    <form action="{% url 'board:reply_delete' reply.pk %}" method="post">
+                        {% csrf_token %}
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Удалить</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    {% empty %}
+        <div class="alert alert-info">Откликов пока нет.</div>
+    {% endfor %}
+</div>
+{% endblock %}
